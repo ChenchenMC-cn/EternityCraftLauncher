@@ -292,13 +292,15 @@ public static class ThemeManager
 
         return new (string, string)[]
         {
-            ("BgWindow", Win(0.00)), ("BgSidebar", Win(0.05)),
+            // The sidebar carries icons with no pane behind them, so it needs more tint than
+            // the window itself.
+            ("BgWindow", Win(0.00)), ("BgSidebar", Win(0.32)),
             ("BgPanel", DarkGlass(-0.10)), ("BgCard", DarkGlass(-0.06)),
             ("BgCardHover", DarkGlass(0.02)), ("BgInput", DarkGlass(0.02)),
             ("BorderSubtle", Hex(0.30, "FFFFFF")), ("BorderStrong", Hex(0.42, "FFFFFF")),
             // Secondary text has to survive sitting on a translucent pane: the acrylic
             // backdrop varies, so these are brighter than the acrylic family's equivalents.
-            ("TextPrimary", "#F7FAFF"), ("TextSecondary", "#C9D2E4"), ("TextMuted", "#9EA9BF"),
+            ("TextPrimary", "#F7FAFF"), ("TextSecondary", "#D8DEEB"), ("TextMuted", "#B9C2D4"),
             ("HoverBg", Glass(0.08)), ("HoverBgStrong", Glass(0.12)),
             ("SelectedBg", Glass(0.07)),
             ("BorderHover", Hex(0.50, "FFFFFF")),

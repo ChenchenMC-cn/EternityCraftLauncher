@@ -43,6 +43,19 @@ public partial class MainWindow : Window
         _vm.InstalledVersions.CollectionChanged += (_, _) => RequestLocalize();
         _vm.MarketResults.CollectionChanged += (_, _) => RequestLocalize();
 
+        if (_vm.IsGlassTheme)
+        {
+            var wallpaper = Services.DesktopBackdrop.TryLoad(out string? wallpaperPath);
+            GlassWallpaper.Source = wallpaper;
+            GlassWallpaper.Visibility = wallpaper == null
+                ? System.Windows.Visibility.Collapsed
+                : System.Windows.Visibility.Visible;
+
+            App.StartupLog(wallpaper == null
+                ? "[glass] no wallpaper available, falling back to tint"
+                : "[glass] wallpaper backdrop: " + wallpaperPath);
+        }
+
         if (_vm.IsGlassTheme && SystemParameters.ClientAreaAnimation)
             StartGlassMotion();
 

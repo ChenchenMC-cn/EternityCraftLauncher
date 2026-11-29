@@ -1468,6 +1468,33 @@
              shell background and below the pages, so it lives in the body grid. -->
         <Grid Grid.ColumnSpan="2" Panel.ZIndex="-1" ClipToBounds="True" IsHitTestVisible="False"
               Visibility="{Binding IsGlassTheme, Converter={StaticResource BoolToVis}}">
+            <!-- Real desktop content behind the panes. WPF cannot refract the live desktop,
+                 so the wallpaper is drawn here, blurred: the eye gets structure to look
+                 through, which is what separates "glass" from "tinted plastic". -->
+            <Image x:Name="GlassWallpaper" Stretch="UniformToFill" Opacity="0.95"
+                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsHitTestVisible="False">
+                <Image.Effect>
+                    <BlurEffect Radius="34" KernelType="Gaussian" RenderingBias="Performance" />
+                </Image.Effect>
+            </Image>
+
+
+            <!-- Specular: light catching the surface. Kept under 0.10 so text stays crisp. -->
+            <Rectangle Opacity="0.09" IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0.85,1">
+                        <GradientStop Color="#FFFFFFFF" Offset="0" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.42" />
+                        <GradientStop Color="#26FFFFFF" Offset="0.78" />
+                        <GradientStop Color="#00FFFFFF" Offset="1" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+            </Rectangle>
+            <!-- A thin veil over the wallpaper. Glass alone gives text nothing to stand on
+                 when the picture behind is bright; 18% is enough to restore contrast and
+                 still lets the structure show. -->
+            <Rectangle Fill="#48000000" IsHitTestVisible="False" />
             <Ellipse Width="700" Height="700" HorizontalAlignment="Left" VerticalAlignment="Top"
                      Margin="-200,-260,0,0" Opacity="0.45">
                 <Ellipse.Fill>
