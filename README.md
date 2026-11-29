@@ -34,6 +34,10 @@ Requirements: Windows 10 1809 or newer, 64-bit. Java is detected automatically
 - **Mods** — search Modrinth, install in one click (required dependencies included);
   disable by renaming to `.jar.disabled`; removing moves to `mods/.ecl-trash/` instead
   of deleting.
+- **Themes** — three families plus an experimental "liquid glass" (dark translucent panes
+  with a lit top edge), each with five accents and an opacity slider.
+- **Themes** — three families plus an experimental "liquid glass" (dark translucent panes
+  with a lit top edge), each with five accents and an opacity slider.
 - **Update check** — installed jars are hashed and looked up on Modrinth; outdated ones
   get a badge and a one-click update, with the replaced jar moved to `mods/.ecl-trash/`.
 - **Resource packs, shaders and data packs** — same page as mods, switched with a

@@ -116,7 +116,23 @@ int wmain(int argc, wchar_t** argv)
         return 1;
     }
 
+    // Foreground is not guaranteed: Windows refuses the switch when the caller is not the
+    // active process. A screen copy of a covered window yields a photo of whatever is in
+    // front, which is worse than no screenshot — verify instead.
     SetForegroundWindow(target);
+    Sleep(120);
+
+    for (int i = 0; i < 20 && GetForegroundWindow() != target; ++i)
+    {
+        Sleep(100);
+        SetForegroundWindow(target);
+    }
+
+    if (GetForegroundWindow() != target)
+    {
+        wprintf(L"warning: window is not foreground; the capture may show another app\n");
+    }
+
     Sleep(delay);              // allow the first paint + layout to settle
 
     RECT rc{};
@@ -138,8 +154,33 @@ int wmain(int argc, wchar_t** argv)
     // PrintWindow renders the window into our DC even when another window is on top.
     // Screen BitBlt was tried first and produced screenshots of whatever happened to be
     // in front — a browser, once — which looks like a broken UI rather than a bad capture.
+    // PrintWindow is preferred (works when another window is in front), but a window with
+    // SetWindowCompositionAttribute (acrylic) is composited by DWM and PrintWindow returns
+    // an all-black frame. Detect that and fall back to a screen copy.
     BOOL ok = PrintWindow(target, mem, PW_RENDERFULLCONTENT);
-    if (!ok)
+
+    auto mostlyBlack = [&]()
+    {
+        BITMAPINFO bi{};
+        bi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+        bi.bmiHeader.biWidth = w;
+        bi.bmiHeader.biHeight = -h;
+        bi.bmiHeader.biPlanes = 1;
+        bi.bmiHeader.biBitCount = 32;
+        bi.bmiHeader.biCompression = BI_RGB;
+
+        std::vector<unsigned char> probe((size_t)w * h * 4);
+        if (!GetDIBits(mem, bmp, 0, (UINT)h, probe.data(), &bi, DIB_RGB_COLORS))
+            return true;
+
+        size_t nonBlack = 0;
+        for (size_t i = 0; i < probe.size(); i += 4 * 97)   // sample ~1% of pixels
+            if (probe[i] || probe[i + 1] || probe[i + 2]) nonBlack++;
+
+        return nonBlack < 8;
+    };
+
+    if (!ok || mostlyBlack())
         ok = BitBlt(mem, 0, 0, w, h, screen, rc.left, rc.top, SRCCOPY);
 
     // Pull the pixels out as 32bpp top-down.

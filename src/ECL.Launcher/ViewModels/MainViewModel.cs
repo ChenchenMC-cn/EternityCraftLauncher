@@ -1115,6 +1115,7 @@ public sealed partial class MainViewModel : ObservableObject
             if (!SetProperty(ref _themeFamilyIndex, value)) return;
             OnPropertyChanged(nameof(ThemeSwatches));   // swatch colours follow the family
             OnPropertyChanged(nameof(IsAcrylicFamily));
+            OnPropertyChanged(nameof(IsGlassTheme));
             if (ThemeAccentIndex >= ThemeSwatches.Length) ThemeAccentIndex = 0;
         }
     }
@@ -1128,7 +1129,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Hex colours for the five accent swatches (depend on the family).</summary>
     public string[] ThemeSwatches => Themes.ThemeManager.AccentSwatches(
-        Themes.ThemeManager.FamilyIds[Math.Clamp(_themeFamilyIndex, 0, 2)]);
+        Themes.ThemeManager.FamilyIds[Math.Clamp(_themeFamilyIndex, 0,
+            Themes.ThemeManager.FamilyIds.Length - 1)]);
+
+    /// <summary>Drives the liquid-glass backdrop layer; other families keep it hidden.</summary>
+    public bool IsGlassTheme => _themeFamilyIndex == (int)Themes.ThemeFamily.Glass;
 
     public string AppVersion => AppInfo.Version;
 

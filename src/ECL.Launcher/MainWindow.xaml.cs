@@ -43,6 +43,9 @@ public partial class MainWindow : Window
         _vm.InstalledVersions.CollectionChanged += (_, _) => RequestLocalize();
         _vm.MarketResults.CollectionChanged += (_, _) => RequestLocalize();
 
+        App.StartupLog($"[theme] family={_vm.ThemeFamilyIndex} glass={_vm.IsGlassTheme} " +
+                       $"motion={(SystemParameters.ClientAreaAnimation ? 1 : 0)}");
+
         if (App.ShotConfirm)
             Loaded += (_, _) => _vm.ShowConfirmPreview();
 

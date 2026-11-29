@@ -9,7 +9,8 @@ public enum ThemeFamily
 {
     Original = 0,   // 原版风：当前深色
     Acrylic = 1,    // 亚克力 + 毛玻璃 + 半透明（Win10 1803+）
-    Windows = 2     // Windows 风浅色（设置页那种）
+    Windows = 2,    // Windows 风浅色（设置页那种）
+    Glass = 3       // 实验：液态玻璃（白玻璃卡片 + 顶部高光 + 更透的窗口）
 }
 
 public enum ThemeAccent
@@ -31,13 +32,14 @@ public enum ThemeAccent
 /// </summary>
 public static class ThemeManager
 {
-    public static readonly string[] FamilyLabels = { "原版风", "毛玻璃", "Windows 风" };
+    public static readonly string[] FamilyLabels = { "原版风", "毛玻璃", "Windows 风", "实验：液态玻璃" };
     public static readonly string[] AccentLabels = { "绿色", "蓝色", "红色", "白色", "紫色" };
-    public static readonly string[] FamilyIds = { "original", "acrylic", "windows" };
+    public static readonly string[] FamilyIds = { "original", "acrylic", "windows", "glass" };
     public static readonly string[] AccentIds = { "green", "blue", "red", "white", "purple" };
 
     /// <summary>True for the acrylic family: the window itself becomes translucent.</summary>
-    public static bool IsTranslucent(ThemeFamily family) => family == ThemeFamily.Acrylic;
+    public static bool IsTranslucent(ThemeFamily family) =>
+        family is ThemeFamily.Acrylic or ThemeFamily.Glass;
 
     // ------------------------------------------------------------ parsing ---
 
@@ -101,9 +103,12 @@ public static class ThemeManager
     {
         // Acrylic surfaces are generated, not tabulated: one master opacity drives every
         // layer, so "还是太透" is a slider instead of another hard-coded guess.
-        var surfaces = family == ThemeFamily.Acrylic
-            ? AcrylicSurfaces(acrylicOpacity)
-            : Surfaces[family];
+        var surfaces = family switch
+        {
+            ThemeFamily.Acrylic => AcrylicSurfaces(acrylicOpacity),
+            ThemeFamily.Glass => GlassSurfaces(acrylicOpacity),
+            _ => Surfaces[family]
+        };
         var a = Accents[family][(int)accent];
 
         var dict = new ResourceDictionary();
@@ -119,6 +124,27 @@ public static class ThemeManager
         foreach (var (key, hex) in surfaces)
             Brush(key, key == "BgWindow" ? WindowTint(family, accent, acrylicOpacity) : hex);
 
+        if (family == ThemeFamily.Glass)
+        {
+            // Glass needs its edges to catch light: a hairline that is bright at the top
+            // and fades down is what makes a translucent panel read as a solid object
+            // rather than a rectangle of tint.
+            // Cards carry a diagonal sheen of their own: the page layer underneath is
+            // opaque, so a glow behind it would never be seen. Two stops of white at
+            // different alphas is enough to read as a pane of glass.
+            // Dark tint, not white: white-at-low-alpha over a dark UI washes the text out
+            // (verified on screen). Glass here means "dark pane with a lit edge".
+            // Opaque enough that a light wallpaper cannot wash the text out: at ~60% the
+            // worst case composite is still a dark surface, so #F4F7FF keeps its contrast.
+            dict["BgCard"] = GlassFill(0x99, 0x66);
+            dict["BgPanel"] = GlassFill(0x8C, 0x5E);
+            dict["BgCardHover"] = GlassFill(0xA6, 0x72);
+
+            dict["BorderSubtle"] = GlassEdge(0x4A, 0x12);
+            dict["BorderStrong"] = GlassEdge(0x66, 0x1E);
+            dict["GlassSheen"] = new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF));
+        }
+
         Brush("Accent", a.Accent);
         Brush("AccentDim", a.Dim);
         Brush("AccentAlt", a.Alt);
@@ -129,6 +155,11 @@ public static class ThemeManager
 
         // Accent-tinted halo for the slider thumb (accent at 20%).
         Brush("AccentHalo", WithAlpha(a.Accent, 0x33));
+
+        // WPF interpolates gradient stops in premultiplied alpha, so fading "accent" into
+        // "transparent white" produces a white haze. Radial glows need the SAME RGB at
+        // alpha 0 — that is what this key is for.
+        dict["AccentFadeColor"] = (Color)ColorConverter.ConvertFromString(WithAlpha(a.Accent, 0x00));
 
         var gradient = new LinearGradientBrush(new GradientStopCollection
         {
@@ -188,6 +219,7 @@ public static class ThemeManager
     {
         [ThemeFamily.Original] = DarkAccents,
         [ThemeFamily.Acrylic] = DarkAccents,
+        [ThemeFamily.Glass] = DarkAccents,
         [ThemeFamily.Windows] = LightAccents
     };
 
@@ -231,6 +263,77 @@ public static class ThemeManager
         };
     }
 
+    /// <summary>
+    /// "Liquid glass": the window goes much more transparent than acrylic so the OS blur
+    /// shows through, while surfaces become white-tinted glass instead of dark panels.
+    /// Text stays light because the tint is dark at the bottom of every card.
+    /// </summary>
+    public static (string, string)[] GlassSurfaces(double opacity)
+    {
+        double master = Math.Clamp(opacity, 0.70, 1.00);
+
+        // The window itself is deliberately below the acrylic floor: glass is the point.
+        static string Hex(double alpha, string rgb)
+        {
+            int a = (int)Math.Round(Math.Clamp(alpha, 0.04, 1.00) * 255);
+            return "#" + a.ToString("X2") + rgb;
+        }
+
+        string Win(double offset) => Hex(0.30 + (master - 0.70) * 0.55 + offset, "0B0E14");
+        string Glass(double offset) => Hex(0.055 + (master - 0.70) * 0.12 + offset, "FFFFFF");
+        string DarkGlass(double offset) => Hex(0.24 + (master - 0.70) * 0.30 + offset, "0D1119");
+
+        return new (string, string)[]
+        {
+            ("BgWindow", Win(0.00)), ("BgSidebar", Win(0.06)),
+            ("BgPanel", Glass(0.00)), ("BgCard", Glass(0.03)),
+            ("BgCardHover", Glass(0.06)), ("BgInput", DarkGlass(0.00)),
+            ("BorderSubtle", Hex(0.30, "FFFFFF")), ("BorderStrong", Hex(0.42, "FFFFFF")),
+            ("TextPrimary", "#F4F7FF"), ("TextSecondary", "#B9C2D6"), ("TextMuted", "#8B95AC"),
+            ("HoverBg", Glass(0.08)), ("HoverBgStrong", Glass(0.12)),
+            ("SelectedBg", Glass(0.07)),
+            ("BorderHover", Hex(0.50, "FFFFFF")),
+            ("BadgeBg", Glass(0.08)), ("AvatarBg", Glass(0.10)),
+            ("ErrorCardBg", Hex(0.16, "FF6B6B")), ("ErrorCardBorder", Hex(0.42, "FF8F8F")),
+            ("ErrorText", "#FFC9C9"),
+            ("WarnCardBg", Hex(0.14, "F5B942")), ("WarnCardBorder", Hex(0.40, "F5C877")),
+            ("WarnText", "#FFDFA0"),
+            ("ThumbDot", "#FFFFFF")
+        };
+    }
+
+    /// <summary>
+    /// Diagonal sheen for glass panels: a dark pane that lightens toward its top-left,
+    /// which is what makes a translucent surface read as physical. The bright hairline
+    /// comes from <see cref="GlassEdge"/>; this is the pane itself.
+    /// </summary>
+    private static LinearGradientBrush GlassFill(byte topLeft, byte bottomRight)
+    {
+        static Color Tint(byte a) => Color.FromArgb(a, 0x16, 0x1B, 0x26);
+
+        var brush = new LinearGradientBrush(new GradientStopCollection
+        {
+            new GradientStop(Tint(topLeft), 0),
+            new GradientStop(Tint(bottomRight), 1)
+        }, new Point(0, 0), new Point(0.65, 1));
+
+        brush.Freeze();
+        return brush;
+    }
+
+    /// <summary>Vertical white gradient used as a glass hairline: bright top, faded bottom.</summary>
+    private static LinearGradientBrush GlassEdge(byte top, byte bottom)
+    {
+        var brush = new LinearGradientBrush(new GradientStopCollection
+        {
+            new GradientStop(Color.FromArgb(top, 0xFF, 0xFF, 0xFF), 0),
+            new GradientStop(Color.FromArgb(bottom, 0xFF, 0xFF, 0xFF), 1)
+        }, new Point(0, 0), new Point(0, 1));
+
+        brush.Freeze();
+        return brush;
+    }
+
     private static readonly Dictionary<ThemeFamily, (string Key, string Hex)[]> Surfaces = new()
     {
         [ThemeFamily.Original] = new (string, string)[]
@@ -249,6 +352,7 @@ public static class ThemeManager
         // The acrylic family is generated by AcrylicSurfaces() so the user's opacity
         // setting can drive it; nothing reads this entry.
         [ThemeFamily.Acrylic] = Array.Empty<(string, string)>(),
+        [ThemeFamily.Glass] = Array.Empty<(string, string)>(),
 
         [ThemeFamily.Windows] = new (string, string)[]
         {
@@ -283,6 +387,7 @@ public static class ThemeManager
             _ => "#F2EFF8"
         },
         ThemeFamily.Acrylic => AcrylicSurfaces(acrylicOpacity).First(s => s.Item1 == "BgWindow").Item2,
+        ThemeFamily.Glass => GlassSurfaces(acrylicOpacity).First(s => s.Item1 == "BgWindow").Item2,
         _ => Surfaces[family].First(s => s.Key == "BgWindow").Hex
     };
 }

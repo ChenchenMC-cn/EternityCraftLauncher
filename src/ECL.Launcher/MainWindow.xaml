@@ -1076,7 +1076,7 @@
                             </StackPanel>
 
                                                         <TextBlock Text="主题风格" FontSize="13" Foreground="{StaticResource TextPrimary}" />
-                            <TextBlock Text="毛玻璃需要 Windows 10 1803 或更新；窗口圆角在 Windows 11 上生效"
+                            <TextBlock Text="毛玻璃 / 液态玻璃需要 Windows 10 1803 或更新；窗口圆角在 Windows 11 上生效"
                                        FontSize="10.5" Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" />
                             <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
                                 <RadioButton Style="{StaticResource LoaderCard}" GroupName="theme"
@@ -1104,6 +1104,15 @@
                                                    Foreground="{StaticResource TextPrimary}" />
                                         <TextBlock Text="浅色 · 卡片" FontSize="10" Foreground="{StaticResource TextMuted}"
                                                    Margin="0,3,0,0" />
+                                    </StackPanel>
+                                </RadioButton>
+                                <RadioButton Style="{StaticResource LoaderCard}" GroupName="theme"
+                                             IsChecked="{Binding ThemeFamilyIndex, Converter={StaticResource PageToBool}, ConverterParameter=3, Mode=TwoWay}">
+                                    <StackPanel>
+                                        <TextBlock Text="液态玻璃" FontSize="12.5" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextPrimary}" />
+                                        <TextBlock Text="实验 · 白玻璃 + 高光" FontSize="10"
+                                                   Foreground="{StaticResource TextMuted}" Margin="0,3,0,0" />
                                     </StackPanel>
                                 </RadioButton>
                             </StackPanel>
@@ -1423,7 +1432,6 @@
             <RowDefinition Height="40" />
         </Grid.RowDefinitions>
 
-        <!-- ============================================ title bar ========== -->
         <Grid Grid.Row="0">
             <StackPanel Orientation="Horizontal" Margin="18,0,0,0" VerticalAlignment="Center">
                 <Border Width="26" Height="26" CornerRadius="7" Background="{StaticResource AccentGradient}">
@@ -1454,6 +1462,9 @@
                 <ColumnDefinition Width="68" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
+
+
+        <!-- ============================================ title bar ========== -->
 
             <Border Grid.Column="0" Background="{StaticResource BgSidebar}">
                 <Grid>
@@ -1655,6 +1666,7 @@
             </StackPanel>
         </Border>
     </Grid>
+
 
         <!-- ================================= dependency prompt overlay ====== -->
         <Grid Grid.Row="1" Panel.ZIndex="70"
