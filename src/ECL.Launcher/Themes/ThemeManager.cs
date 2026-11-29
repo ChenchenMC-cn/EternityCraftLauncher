@@ -136,12 +136,17 @@ public static class ThemeManager
             // (verified on screen). Glass here means "dark pane with a lit edge".
             // Opaque enough that a light wallpaper cannot wash the text out: at ~60% the
             // worst case composite is still a dark surface, so #F4F7FF keeps its contrast.
-            dict["BgCard"] = GlassFill(0x99, 0x66);
-            dict["BgPanel"] = GlassFill(0x8C, 0x5E);
-            dict["BgCardHover"] = GlassFill(0xA6, 0x72);
+            // Thin enough that the desktop colour survives (measured against two different
+            // backdrops), thick enough that #F4F7FF keeps ~7:1 contrast on the darkest one.
+            // Two layers, like a real liquid-glass UI: the window and the page are thin
+            // (the desktop shows through), while the panes that carry text stay dark enough
+            // for light text. Making everything thin is what washed the subtitles out.
+            dict["BgCard"] = GlassFill(0x9B, 0x78);
+            dict["BgPanel"] = GlassFill(0x42, 0x26);
+            dict["BgCardHover"] = GlassFill(0xA8, 0x88);
 
-            dict["BorderSubtle"] = GlassEdge(0x4A, 0x12);
-            dict["BorderStrong"] = GlassEdge(0x66, 0x1E);
+            dict["BorderSubtle"] = GlassEdge(0x6E, 0x18);
+            dict["BorderStrong"] = GlassEdge(0x8C, 0x28);
             dict["GlassSheen"] = new SolidColorBrush(Color.FromArgb(0x59, 0xFF, 0xFF, 0xFF));
         }
 
@@ -279,17 +284,21 @@ public static class ThemeManager
             return "#" + a.ToString("X2") + rgb;
         }
 
-        string Win(double offset) => Hex(0.30 + (master - 0.70) * 0.55 + offset, "0B0E14");
+        // The window is almost clear: acrylic already blurs the desktop, so tint is only
+        // needed to keep white text from sitting on white pixels.
+        string Win(double offset) => Hex(0.13 + (master - 0.70) * 0.22 + offset, "0B0E14");
         string Glass(double offset) => Hex(0.055 + (master - 0.70) * 0.12 + offset, "FFFFFF");
         string DarkGlass(double offset) => Hex(0.24 + (master - 0.70) * 0.30 + offset, "0D1119");
 
         return new (string, string)[]
         {
-            ("BgWindow", Win(0.00)), ("BgSidebar", Win(0.06)),
-            ("BgPanel", Glass(0.00)), ("BgCard", Glass(0.03)),
-            ("BgCardHover", Glass(0.06)), ("BgInput", DarkGlass(0.00)),
+            ("BgWindow", Win(0.00)), ("BgSidebar", Win(0.05)),
+            ("BgPanel", DarkGlass(-0.10)), ("BgCard", DarkGlass(-0.06)),
+            ("BgCardHover", DarkGlass(0.02)), ("BgInput", DarkGlass(0.02)),
             ("BorderSubtle", Hex(0.30, "FFFFFF")), ("BorderStrong", Hex(0.42, "FFFFFF")),
-            ("TextPrimary", "#F4F7FF"), ("TextSecondary", "#B9C2D6"), ("TextMuted", "#8B95AC"),
+            // Secondary text has to survive sitting on a translucent pane: the acrylic
+            // backdrop varies, so these are brighter than the acrylic family's equivalents.
+            ("TextPrimary", "#F7FAFF"), ("TextSecondary", "#C9D2E4"), ("TextMuted", "#9EA9BF"),
             ("HoverBg", Glass(0.08)), ("HoverBgStrong", Glass(0.12)),
             ("SelectedBg", Glass(0.07)),
             ("BorderHover", Hex(0.50, "FFFFFF")),

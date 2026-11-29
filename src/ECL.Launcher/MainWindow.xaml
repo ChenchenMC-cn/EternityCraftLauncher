@@ -1481,6 +1481,42 @@
                 </Ellipse.RenderTransform>
             </Ellipse>
 
+            <!-- Caustics: what actually reads as water. Wide, soft, slow light bands over
+                 the whole window rather than blobs behind cards. -->
+            <Rectangle Height="180" VerticalAlignment="Top" Margin="0,60,0,0" Opacity="0.10"
+                       RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00FFFFFF" Offset="0" />
+                        <GradientStop Color="#FFFFFFFF" Offset="0.35" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.72" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+                <Rectangle.RenderTransform>
+                    <TransformGroup>
+                        <RotateTransform Angle="-8" />
+                        <TranslateTransform x:Name="CausticOneShift" />
+                    </TransformGroup>
+                </Rectangle.RenderTransform>
+            </Rectangle>
+
+            <Rectangle Height="120" VerticalAlignment="Bottom" Margin="0,0,0,120" Opacity="0.07"
+                       RenderTransformOrigin="0.5,0.5" IsHitTestVisible="False">
+                <Rectangle.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                        <GradientStop Color="#00FFFFFF" Offset="0.1" />
+                        <GradientStop Color="#FFFFFFFF" Offset="0.5" />
+                        <GradientStop Color="#00FFFFFF" Offset="0.9" />
+                    </LinearGradientBrush>
+                </Rectangle.Fill>
+                <Rectangle.RenderTransform>
+                    <TransformGroup>
+                        <RotateTransform Angle="6" />
+                        <TranslateTransform x:Name="CausticTwoShift" />
+                    </TransformGroup>
+                </Rectangle.RenderTransform>
+            </Rectangle>
+
             <Ellipse Width="820" Height="820" HorizontalAlignment="Right" VerticalAlignment="Bottom"
                      Margin="0,0,-260,-320" Opacity="0.32">
                 <Ellipse.Fill>

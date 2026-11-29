@@ -195,6 +195,8 @@ public partial class MainWindow : Window
 
         Drift(BlobOneShift, 70, 50, 28);
         Drift(BlobTwoShift, -90, -60, 34);
+        Drift(CausticOneShift, 220, 18, 19);
+        Drift(CausticTwoShift, -260, -14, 23);
     }
 
     private void MaterializeDeferred(FrameworkElement host)
@@ -504,10 +506,14 @@ public partial class MainWindow : Window
                 {
                     // A solid rectangle behind everything: translucent themes then render the
                     // way they look on a desktop instead of flattening onto white.
+                    // A saturated gradient instead of a flat grey: with a flat backdrop a
+                    // translucent surface and an opaque one look identical, which is how
+                    // three rounds of "it looks solid" happened.
                     var backdrop = new System.Windows.Shapes.Rectangle
                     {
-                        Fill = new System.Windows.Media.SolidColorBrush(
-                            System.Windows.Media.Color.FromRgb(0x1E, 0x22, 0x2B))
+                        Fill = new System.Windows.Media.LinearGradientBrush(
+                            System.Windows.Media.Color.FromRgb(0x1E, 0x5B, 0xD6),
+                            System.Windows.Media.Color.FromRgb(0x0E, 0xC7, 0x8A), 60)
                     };
                     System.Windows.Controls.Panel.SetZIndex(backdrop, -10);
                     rootPanel.Children.Insert(0, backdrop);
