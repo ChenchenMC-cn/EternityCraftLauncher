@@ -1491,6 +1491,9 @@
                     </LinearGradientBrush>
                 </Rectangle.Fill>
             </Rectangle>
+            <!-- Rain on glass: filled from code so 60 beads do not mean 60 blocks of XAML. -->
+            <Canvas x:Name="GlassRain" IsHitTestVisible="False" />
+
             <!-- A thin veil over the wallpaper. Glass alone gives text nothing to stand on
                  when the picture behind is bright; 18% is enough to restore contrast and
                  still lets the structure show. -->

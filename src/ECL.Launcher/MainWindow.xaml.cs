@@ -56,6 +56,19 @@ public partial class MainWindow : Window
                 : "[glass] wallpaper backdrop: " + wallpaperPath);
         }
 
+        if (_vm.IsGlassTheme)
+        {
+            // Populate after the first layout pass: before that ActualWidth is 0 and every
+            // droplet would pile up in the top-left corner.
+            void FillRain(object? _, EventArgs __)
+            {
+                LayoutUpdated -= FillRain;
+                Themes.RainLayer.Populate(GlassRain, 88, SystemParameters.ClientAreaAnimation);
+            }
+
+            LayoutUpdated += FillRain;
+        }
+
         if (_vm.IsGlassTheme && SystemParameters.ClientAreaAnimation)
             StartGlassMotion();
 
