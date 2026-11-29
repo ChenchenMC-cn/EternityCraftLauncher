@@ -1458,11 +1458,42 @@
 
         <!-- ============================================ body =============== -->
         <Grid Grid.Row="1">
+
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="68" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
+        <!-- Liquid glass bloom: light moving behind the panes. It has to sit above the
+             shell background and below the pages, so it lives in the body grid. -->
+        <Grid Grid.ColumnSpan="2" Panel.ZIndex="-1" ClipToBounds="True" IsHitTestVisible="False"
+              Visibility="{Binding IsGlassTheme, Converter={StaticResource BoolToVis}}">
+            <Ellipse Width="700" Height="700" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-200,-260,0,0" Opacity="0.45">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="{StaticResource AccentColor}" Offset="0" />
+                        <GradientStop Color="{StaticResource AccentFadeColor}" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <TranslateTransform x:Name="BlobOneShift" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+
+            <Ellipse Width="820" Height="820" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                     Margin="0,0,-260,-320" Opacity="0.32">
+                <Ellipse.Fill>
+                    <RadialGradientBrush>
+                        <GradientStop Color="#FF7AA2FF" Offset="0" />
+                        <GradientStop Color="#007AA2FF" Offset="1" />
+                    </RadialGradientBrush>
+                </Ellipse.Fill>
+                <Ellipse.RenderTransform>
+                    <TranslateTransform x:Name="BlobTwoShift" />
+                </Ellipse.RenderTransform>
+            </Ellipse>
+        </Grid>
 
         <!-- ============================================ title bar ========== -->
 

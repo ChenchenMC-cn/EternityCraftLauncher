@@ -63,6 +63,10 @@ public partial class App : Application
     /// <summary><c>--pack-tab N</c>: open the resource/shader/data tab, for screenshots.</summary>
     public static int PackTab { get; private set; }
 
+    /// <summary><c>--shot-opaque</c>: paints a solid backdrop before capture, so translucent
+    /// themes render truthfully instead of flattening onto white.</summary>
+    public static bool ShotOpaque { get; private set; }
+
     /// <summary><c>--shot-confirm</c>: shows the pre-install overlay with sample rows.</summary>
     public static bool ShotConfirm { get; private set; }
 
@@ -138,6 +142,7 @@ public partial class App : Application
         I18nAudit = e.Args.Contains("--i18n-audit");
         PackTab = ArgInt(e.Args, "--pack-tab") ?? 0;
         ShotConfirm = e.Args.Contains("--shot-confirm");
+        ShotOpaque = e.Args.Contains("--shot-opaque");
         ScreenshotPicker = e.Args.Contains("--shot-picker");
         ScreenshotDeps = e.Args.Contains("--shot-deps");
 

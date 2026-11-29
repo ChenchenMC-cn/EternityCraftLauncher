@@ -1001,7 +1001,12 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<JavaRuntime> JavaRuntimes { get; } = new();
 
     /// <summary>One row in the in-game language picker ("自动" plus every MC language).</summary>
-    public sealed record LanguageOption(string Code, string Display);
+    public sealed record LanguageOption(string Code, string Display)
+    {
+        // The dark ComboBox template replaces the default item presenter, which drops
+        // DisplayMemberPath and prints the record's ToString() instead.
+        public override string ToString() => Display;
+    }
 
     public ObservableCollection<LanguageOption> GameLanguageOptions { get; } = new();
 
@@ -1938,7 +1943,8 @@ public sealed partial class MainViewModel : ObservableObject
         string oldUiLanguage = _settings.UiLanguage;
         _settings.UiLanguage = UiLanguageIndex switch { 1 => "zh", 2 => "en", _ => "auto" };
 
-        _settings.ThemeFamily = Themes.ThemeManager.FamilyIds[Math.Clamp(_themeFamilyIndex, 0, 2)];
+        _settings.ThemeFamily = Themes.ThemeManager.FamilyIds[Math.Clamp(_themeFamilyIndex, 0,
+            Themes.ThemeManager.FamilyIds.Length - 1)];
         _settings.ThemeAccent = Themes.ThemeManager.AccentIds[Math.Clamp(_themeAccentIndex, 0, 4)];
 
         _settings.Normalize();

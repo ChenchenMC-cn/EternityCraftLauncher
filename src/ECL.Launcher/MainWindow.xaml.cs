@@ -43,8 +43,8 @@ public partial class MainWindow : Window
         _vm.InstalledVersions.CollectionChanged += (_, _) => RequestLocalize();
         _vm.MarketResults.CollectionChanged += (_, _) => RequestLocalize();
 
-        App.StartupLog($"[theme] family={_vm.ThemeFamilyIndex} glass={_vm.IsGlassTheme} " +
-                       $"motion={(SystemParameters.ClientAreaAnimation ? 1 : 0)}");
+        if (_vm.IsGlassTheme && SystemParameters.ClientAreaAnimation)
+            StartGlassMotion();
 
         if (App.ShotConfirm)
             Loaded += (_, _) => _vm.ShowConfirmPreview();
@@ -161,6 +161,42 @@ public partial class MainWindow : Window
     /// the next measure. Translating before that finds nothing, which is exactly the bug
     /// the first version of this had (an all-Chinese mods page in an English UI).</para>
     /// </summary>
+    /// <summary>
+    /// Slow drift for the glass bloom. Long periods + sine easing so it reads as light
+    /// moving rather than an animation; skipped when Windows is set to reduce motion.
+    /// </summary>
+    private void StartGlassMotion()
+    {
+        void Drift(System.Windows.Media.TranslateTransform? target, double dx, double dy, double seconds)
+        {
+            if (target is null) return;
+
+            var ease = new System.Windows.Media.Animation.SineEase
+            {
+                EasingMode = System.Windows.Media.Animation.EasingMode.EaseInOut
+            };
+
+            target.BeginAnimation(System.Windows.Media.TranslateTransform.XProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(0, dx, TimeSpan.FromSeconds(seconds))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
+                    EasingFunction = ease
+                });
+
+            target.BeginAnimation(System.Windows.Media.TranslateTransform.YProperty,
+                new System.Windows.Media.Animation.DoubleAnimation(0, dy, TimeSpan.FromSeconds(seconds * 1.37))
+                {
+                    AutoReverse = true,
+                    RepeatBehavior = System.Windows.Media.Animation.RepeatBehavior.Forever,
+                    EasingFunction = ease
+                });
+        }
+
+        Drift(BlobOneShift, 70, 50, 28);
+        Drift(BlobTwoShift, -90, -60, 34);
+    }
+
     private void MaterializeDeferred(FrameworkElement host)
     {
         // First pass is synchronous: the screenshot path (--shot-page N) switches page and
@@ -461,6 +497,21 @@ public partial class MainWindow : Window
                 _vm.ActivePage = single;
                 if (App.PackTab > 0) _vm.ShowPackTab(App.PackTab);
                 UpdateLayout();
+
+                // Translucent themes need something behind them: RenderTargetBitmap has no
+                // desktop, so alpha would read as white and make contrast look broken.
+                if (App.ShotOpaque && Content is System.Windows.Controls.Panel rootPanel)
+                {
+                    // A solid rectangle behind everything: translucent themes then render the
+                    // way they look on a desktop instead of flattening onto white.
+                    var backdrop = new System.Windows.Shapes.Rectangle
+                    {
+                        Fill = new System.Windows.Media.SolidColorBrush(
+                            System.Windows.Media.Color.FromRgb(0x1E, 0x22, 0x2B))
+                    };
+                    System.Windows.Controls.Panel.SetZIndex(backdrop, -10);
+                    rootPanel.Children.Insert(0, backdrop);
+                }
 
                 // --shot-scroll: the settings page is taller than the window, and a
                 // screenshot of the top half says nothing about the cards below it.
